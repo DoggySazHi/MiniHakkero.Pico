@@ -77,9 +77,13 @@ static uint32_t measureTouchBaseline(int touchIndex) {
     return samples[TOUCH_CALIBRATION_SAMPLES / 2];
 }
 
+void calibrateTouchPin(int touchIndex) {
+    setTouchThresholds(touchIndex, measureTouchBaseline(touchIndex));
+}
+
 void calibrateTouch() {
     for (int i = 0; i < TOUCH_BUTTON_COUNT; ++i) {
-        setTouchThresholds(i, measureTouchBaseline(i));
+        calibrateTouchPin(i);
     }
 }
 

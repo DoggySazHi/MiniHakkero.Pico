@@ -22,6 +22,7 @@ void ButtonTask(void *pvParameters);
 
 // Measure the baseline of every touch pad (do not touch them!) and update thresholds
 void calibrateTouch();
+void calibrateTouchPin(int touchIndex);
 
 class ButtonTaskState {
 public:

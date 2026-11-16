@@ -7,6 +7,29 @@
 #include "charge.h"
 #include "button.h"
 
+String inputCommand; // full string entered by user
+char instruction; // parsed instruction (basically before the first space)
+
+// parameters from the inputCommand
+// using int because uint32_t seems wrong when pins are technically a byte
+int pin;
+int baseline;
+int pressDelta;
+int releaseDelta;
+
+int readInt() {
+    int value = 0;
+
+    while (inputCommand.length() > 0 && isDigit(inputCommand[0])) {
+        value = value * 10 + (inputCommand[0] - '0');
+        inputCommand.remove(0, 1);
+    }
+
+    inputCommand.trim();
+
+    return value;
+}
+
 void DebugTask(void *pvParameters) {
     Serial.begin(115200);
 
@@ -43,5 +66,42 @@ void DebugTask(void *pvParameters) {
             ButtonTaskState::touchReleaseThreshold[1],
             ButtonTaskState::touchBaseline[1],
             ButtonTaskState::touchPressThreshold[1]);
+
+        if (Serial.available() > 0) {
+            inputCommand = Serial.readStringUntil('\n');
+            inputCommand.trim();
+
+            instruction = inputCommand[0];
+            inputCommand.remove(0, 1);
+            inputCommand.trim();
+            switch (instruction) {
+                case 'h':
+                    Serial.println("Help:");
+                    Serial.println("  c <pin> - calibrate touch sensor");
+                    Serial.println("  s <pin> <baseline> <pressDelta> <releaseDelta> - save calibrations");
+                    break;
+                case 'c':
+                    pin = readInt();
+                    if (pin == 0) {
+                        calibrateTouch();
+                        Serial.println("Recalibrated all pins");
+                    } else {
+                        calibrateTouchPin(pin);
+                        Serial.printf("Recalibrated pin %d\n", pin);
+                    }
+                    break;
+                case 's':
+                    pin = readInt();
+                    baseline = readInt();
+                    pressDelta = readInt();
+                    releaseDelta = readInt();
+
+                    ButtonTaskState::touchBaseline[pin] = baseline;
+                    ButtonTaskState::touchPressThreshold[pin] = baseline + pressDelta;
+                    ButtonTaskState::touchReleaseThreshold[pin] = baseline - releaseDelta;
+                    Serial.printf("Updated pin %d, baseline %d, pressDelta %d, releaseDelta %d\n", pin, baseline, pressDelta, releaseDelta);
+                    break;
+            }
+        }
     }
 }
