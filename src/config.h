@@ -20,6 +20,7 @@ private:
     static void initialize();
 public:
     static ConfigObject* loadConfig();
+    static ConfigObject* loadConfig(bool reread);
     static void saveConfig(); // mutate in place
 };
 

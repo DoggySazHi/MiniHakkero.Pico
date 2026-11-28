@@ -183,6 +183,9 @@ void webDebugHandler() {
         case 4:
             Config::saveConfig();
             Serial.printf("x4\n");
+        case 5:
+            Config::loadConfig(true);
+            Serial.printf("x5\n");
         default:
             Serial.printf("x%d ?\n", opcode);
     }

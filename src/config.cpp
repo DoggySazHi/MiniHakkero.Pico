@@ -21,12 +21,18 @@ void Config::initialize() {
 }
 
 ConfigObject* Config::loadConfig() {
-    if (initialized) {
-        // don't re-read
+    return loadConfig(false);
+}
+
+ConfigObject* Config::loadConfig(bool reread) {
+    if (initialized && !reread) {
+        // already initialized
         return &config;
     }
 
-    initialize();
+    if (!initialized) {
+        initialize();
+    }
 
     File f = LittleFS.open(CONFIG_FILE_NAME, "r");
     if (!f) {
@@ -41,7 +47,6 @@ ConfigObject* Config::loadConfig() {
         // Config layout change, resave
         saveConfig();
     }
-
 
     return &config;
 }
