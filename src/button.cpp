@@ -12,6 +12,7 @@ bool ButtonTaskState::buttons[BUTTON_COUNT] = {false, false, false, false};
 bool ButtonTaskState::rawButtons[BUTTON_COUNT] = {false, false, false, false};
 pin_size_t ButtonTaskState::buttonPins[BUTTON_COUNT] = {BUTTON_1, BUTTON_2, BUTTON_3, BUTTON_4};
 unsigned long ButtonTaskState::lastDebounceTime[BUTTON_COUNT] = {0, 0, 0, 0};
+uint32_t ButtonTaskState::touchReading[TOUCH_BUTTON_COUNT] = {0, 0};
 
 static uint32_t __not_in_flash_func(measureTouchOnce)(uint pin) {
     uint32_t ticks = 0;
@@ -94,7 +95,7 @@ void ButtonTaskState::readRawButtonStates() {
     for (int i = 0; i < TOUCH_BUTTON_COUNT; ++i) {
         int button = TOUCH_BUTTON_FIRST + i;
         uint32_t reading = readTouch(ButtonTaskState::buttonPins[button]);
-        ButtonTaskState::config->touchReading[i] = reading;
+        ButtonTaskState::touchReading[i] = reading;
 
         if (reading > ButtonTaskState::config->touchPressThreshold[i]) {
             ButtonTaskState::rawButtons[button] = true;

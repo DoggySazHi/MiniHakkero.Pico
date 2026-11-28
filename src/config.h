@@ -7,7 +7,6 @@
 
 struct ConfigObject {
     // Indexed by touch button (button index - TOUCH_BUTTON_FIRST)
-    uint32_t touchReading[TOUCH_BUTTON_COUNT];
     uint32_t touchBaseline[TOUCH_BUTTON_COUNT];
     uint32_t touchPressThreshold[TOUCH_BUTTON_COUNT];
     uint32_t touchReleaseThreshold[TOUCH_BUTTON_COUNT];

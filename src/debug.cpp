@@ -72,11 +72,11 @@ void DebugTask(void *pvParameters) {
                 ButtonTaskState::buttons[2],
                 ButtonTaskState::buttons[3]);
             Serial.printf("- Touch (ticks): %d/%d (base %d, press >%d), %d/%d (base %d, press >%d)\n",
-                config->touchReading[0],
+                ButtonTaskState::touchReading[0],
                 config->touchReleaseThreshold[0],
                 config->touchBaseline[0],
                 config->touchPressThreshold[0],
-                config->touchReading[1],
+                ButtonTaskState::touchReading[1],
                 config->touchReleaseThreshold[1],
                 config->touchBaseline[1],
                 config->touchPressThreshold[1]);
@@ -95,7 +95,7 @@ void DebugTask(void *pvParameters) {
                     i,
                     ButtonTaskState::buttons[i],
                     i < TOUCH_BUTTON_FIRST ? 0 : 1,
-                    i < TOUCH_BUTTON_FIRST ? 0 : config->touchReading[i - TOUCH_BUTTON_FIRST],
+                    i < TOUCH_BUTTON_FIRST ? 0 : ButtonTaskState::touchReading[i - TOUCH_BUTTON_FIRST],
                     i < TOUCH_BUTTON_FIRST ? 0 : config->touchBaseline[i - TOUCH_BUTTON_FIRST],
                     i < TOUCH_BUTTON_FIRST ? 0 : config->touchPressThreshold[i - TOUCH_BUTTON_FIRST],
                     i < TOUCH_BUTTON_FIRST ? 0 : config->touchReleaseThreshold[i - TOUCH_BUTTON_FIRST]);
@@ -186,6 +186,11 @@ void webDebugHandler() {
         case 5:
             Config::loadConfig(true);
             Serial.printf("x5\n");
+        case 6:
+            rp2040.rebootToBootloader();
+            Serial.printf("x6\n");
+            vTaskDelay(pdMS_TO_TICKS(1000));
+            break;
         default:
             Serial.printf("x%d ?\n", opcode);
     }

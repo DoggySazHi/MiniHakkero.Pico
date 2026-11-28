@@ -6,7 +6,6 @@ bool Config::initialized = false;
 
 ConfigObject Config::config = {
     {0, 0},
-    {0, 0},
     {UINT32_MAX, UINT32_MAX},
     {UINT32_MAX, UINT32_MAX}
 };
