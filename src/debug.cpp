@@ -165,6 +165,11 @@ void webDebugHandler() {
             pressDelta = readInt();
             releaseDelta = readInt();
 
+            if (pin < 0 || pin >= TOUCH_BUTTON_COUNT) {
+                Serial.printf("x3 invalid pin %d\n", pin);
+                break;
+            }
+
             ButtonTaskState::touchBaseline[pin] = baseline;
             ButtonTaskState::touchPressThreshold[pin] = baseline + pressDelta;
             ButtonTaskState::touchReleaseThreshold[pin] = baseline - releaseDelta;

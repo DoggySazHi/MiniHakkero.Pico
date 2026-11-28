@@ -1,8 +1,6 @@
 #ifndef CHARGE_H
 #define CHARGE_H
 
-#define CHARGE_INPUT_THRESHOLD 500
-
 void ChargeTask(void *pvParameters);
 float toVoltage(int adcValue);
 
