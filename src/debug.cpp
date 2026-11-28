@@ -6,6 +6,9 @@
 #include "state.h"
 #include "charge.h"
 #include "button.h"
+#include "config.h"
+
+ConfigObject* config;
 
 String inputCommand; // full string entered by user
 char instruction; // parsed instruction (basically before the first space)
@@ -46,6 +49,8 @@ void DebugTask(void *pvParameters) {
 
     vTaskDelay(pdMS_TO_TICKS(1000));
 
+    config = Config::loadConfig();
+
     Serial.println("Debug task started");
 
     while (true) {
@@ -67,14 +72,14 @@ void DebugTask(void *pvParameters) {
                 ButtonTaskState::buttons[2],
                 ButtonTaskState::buttons[3]);
             Serial.printf("- Touch (ticks): %d/%d (base %d, press >%d), %d/%d (base %d, press >%d)\n",
-                ButtonTaskState::touchReading[0],
-                ButtonTaskState::touchReleaseThreshold[0],
-                ButtonTaskState::touchBaseline[0],
-                ButtonTaskState::touchPressThreshold[0],
-                ButtonTaskState::touchReading[1],
-                ButtonTaskState::touchReleaseThreshold[1],
-                ButtonTaskState::touchBaseline[1],
-                ButtonTaskState::touchPressThreshold[1]);
+                config->touchReading[0],
+                config->touchReleaseThreshold[0],
+                config->touchBaseline[0],
+                config->touchPressThreshold[0],
+                config->touchReading[1],
+                config->touchReleaseThreshold[1],
+                config->touchBaseline[1],
+                config->touchPressThreshold[1]);
         }
 
         if (webPrint) {
@@ -90,10 +95,10 @@ void DebugTask(void *pvParameters) {
                     i,
                     ButtonTaskState::buttons[i],
                     i < TOUCH_BUTTON_FIRST ? 0 : 1,
-                    i < TOUCH_BUTTON_FIRST ? 0 : ButtonTaskState::touchReading[i - TOUCH_BUTTON_FIRST],
-                    i < TOUCH_BUTTON_FIRST ? 0 : ButtonTaskState::touchBaseline[i - TOUCH_BUTTON_FIRST],
-                    i < TOUCH_BUTTON_FIRST ? 0 : ButtonTaskState::touchPressThreshold[i - TOUCH_BUTTON_FIRST],
-                    i < TOUCH_BUTTON_FIRST ? 0 : ButtonTaskState::touchReleaseThreshold[i - TOUCH_BUTTON_FIRST]);
+                    i < TOUCH_BUTTON_FIRST ? 0 : config->touchReading[i - TOUCH_BUTTON_FIRST],
+                    i < TOUCH_BUTTON_FIRST ? 0 : config->touchBaseline[i - TOUCH_BUTTON_FIRST],
+                    i < TOUCH_BUTTON_FIRST ? 0 : config->touchPressThreshold[i - TOUCH_BUTTON_FIRST],
+                    i < TOUCH_BUTTON_FIRST ? 0 : config->touchReleaseThreshold[i - TOUCH_BUTTON_FIRST]);
             }
         }
 
@@ -113,10 +118,10 @@ void DebugTask(void *pvParameters) {
                 case 'c':
                     pin = readInt();
                     if (pin == 0) {
-                        calibrateTouch();
+                        ButtonTaskState::calibrateTouch();
                         Serial.println("Recalibrated all pins");
                     } else {
-                        calibrateTouchPin(pin);
+                        ButtonTaskState::calibrateTouchPin(pin);
                         Serial.printf("Recalibrated pin %d\n", pin);
                     }
                     break;
@@ -126,9 +131,9 @@ void DebugTask(void *pvParameters) {
                     pressDelta = readInt();
                     releaseDelta = readInt();
 
-                    ButtonTaskState::touchBaseline[pin] = baseline;
-                    ButtonTaskState::touchPressThreshold[pin] = baseline + pressDelta;
-                    ButtonTaskState::touchReleaseThreshold[pin] = baseline - releaseDelta;
+                    config->touchBaseline[pin] = baseline;
+                    config->touchPressThreshold[pin] = baseline + pressDelta;
+                    config->touchReleaseThreshold[pin] = baseline - releaseDelta;
                     Serial.printf("Updated pin %d, baseline %d, pressDelta %d, releaseDelta %d\n", pin, baseline, pressDelta, releaseDelta);
                     break;
                 case 'x':
@@ -170,11 +175,14 @@ void webDebugHandler() {
                 break;
             }
 
-            ButtonTaskState::touchBaseline[pin] = baseline;
-            ButtonTaskState::touchPressThreshold[pin] = baseline + pressDelta;
-            ButtonTaskState::touchReleaseThreshold[pin] = baseline - releaseDelta;
+            config->touchBaseline[pin] = baseline;
+            config->touchPressThreshold[pin] = baseline + pressDelta;
+            config->touchReleaseThreshold[pin] = baseline - releaseDelta;
             Serial.printf("x3 %d %d %d %d\n", pin, baseline, pressDelta, releaseDelta);
             break;
+        case 4:
+            Config::saveConfig();
+            Serial.printf("x4\n");
         default:
             Serial.printf("x%d ?\n", opcode);
     }
