@@ -183,9 +183,11 @@ void webDebugHandler() {
         case 4:
             Config::saveConfig();
             Serial.printf("x4\n");
+            break;
         case 5:
             Config::loadConfig(true);
             Serial.printf("x5\n");
+            break;
         case 6:
             rp2040.rebootToBootloader();
             Serial.printf("x6\n");
