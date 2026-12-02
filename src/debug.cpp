@@ -189,9 +189,9 @@ void webDebugHandler() {
             Serial.printf("x5\n");
             break;
         case 6:
-            rp2040.rebootToBootloader();
             Serial.printf("x6\n");
             vTaskDelay(pdMS_TO_TICKS(1000));
+            rp2040.rebootToBootloader();
             break;
         default:
             Serial.printf("x%d ?\n", opcode);
