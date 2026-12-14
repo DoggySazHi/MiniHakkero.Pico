@@ -26,6 +26,7 @@ public:
     static bool saveConfig(); // mutate in place
     static bool isMounted();
     static bool hasSavedConfig();
+    static bool deleteConfig();
 };
 
 #endif // CONFIG_H

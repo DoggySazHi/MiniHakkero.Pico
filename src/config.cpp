@@ -93,3 +93,24 @@ bool Config::saveConfig() {
 
     return len == sizeof(ConfigObject);
 }
+
+bool Config::deleteConfig() {
+    if (!initialized) {
+        initialize();
+    }
+
+    if (!mounted) {
+        return false;
+    }
+
+    if (!LittleFS.exists(CONFIG_FILE_NAME)) {
+        return false;
+    }
+
+    bool deletedSuccessfully = LittleFS.remove(CONFIG_FILE_NAME);
+    if (deletedSuccessfully) {
+        loadedFromFile = false;
+    }
+
+    return deletedSuccessfully;
+}

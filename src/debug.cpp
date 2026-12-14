@@ -216,6 +216,18 @@ void webDebugHandler() {
             vTaskDelay(pdMS_TO_TICKS(1000));
             rp2040.rebootToBootloader();
             break;
+        case 7:
+            Serial.printf("x7\n");
+            if (Config::hasSavedConfig()) {
+                if (Config::deleteConfig()) {
+                    Serial.printf("x7\n");
+                } else {
+                    Serial.printf("x7 error delete failed\n");
+                }
+            } else {
+                Serial.printf("x7 error no valid saved config\n");
+            }
+            break;
         default:
             Serial.printf("x%d ?\n", opcode);
     }
