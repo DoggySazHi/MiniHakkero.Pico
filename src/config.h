@@ -15,12 +15,17 @@ struct ConfigObject {
 class Config {
 private:
     static bool initialized;
+    static bool mounted;
+    static bool loadedFromFile;
     static ConfigObject config;
     static void initialize();
 public:
     static ConfigObject* loadConfig();
+    // Returns the config in place; check hasSavedConfig() to see whether the file was read
     static ConfigObject* loadConfig(bool reread);
-    static void saveConfig(); // mutate in place
+    static bool saveConfig(); // mutate in place
+    static bool isMounted();
+    static bool hasSavedConfig();
 };
 
-#endif // CONFIG_Hı
+#endif // CONFIG_H

@@ -24,6 +24,8 @@ int pin;
 int baseline;
 int pressDelta;
 int releaseDelta;
+int pressThreshold;
+int releaseThreshold;
 
 int readInt() {
     int value = 0;
@@ -112,18 +114,24 @@ void DebugTask(void *pvParameters) {
             switch (instruction) {
                 case 'h':
                     Serial.println("Help:");
-                    Serial.println("  c <pin> - calibrate touch sensor");
-                    Serial.println("  s <pin> <baseline> <pressDelta> <releaseDelta> - save calibrations");
+                    Serial.println("  c [pin] - calibrate touch sensor");
+                    Serial.println("  s <pin> <baseline> <pressDelta> <releaseDelta> - set calibration (not saved, use x4)");
                     break;
                 case 'c':
-                    pin = readInt();
-                    if (pin == 0) {
+                    if (inputCommand.length() == 0) {
                         ButtonTaskState::calibrateTouch();
                         Serial.println("Recalibrated all pins");
-                    } else {
-                        ButtonTaskState::calibrateTouchPin(pin);
-                        Serial.printf("Recalibrated pin %d\n", pin);
+                        break;
                     }
+
+                    pin = readInt();
+                    if (pin < 0 || pin >= TOUCH_BUTTON_COUNT) {
+                        Serial.printf("Invalid pin %d\n", pin);
+                        break;
+                    }
+
+                    ButtonTaskState::calibrateTouchPin(pin);
+                    Serial.printf("Recalibrated pin %d\n", pin);
                     break;
                 case 's':
                     pin = readInt();
@@ -131,9 +139,14 @@ void DebugTask(void *pvParameters) {
                     pressDelta = readInt();
                     releaseDelta = readInt();
 
+                    if (pin < 0 || pin >= TOUCH_BUTTON_COUNT) {
+                        Serial.printf("Invalid pin %d\n", pin);
+                        break;
+                    }
+
                     config->touchBaseline[pin] = baseline;
                     config->touchPressThreshold[pin] = baseline + pressDelta;
-                    config->touchReleaseThreshold[pin] = baseline - releaseDelta;
+                    config->touchReleaseThreshold[pin] = baseline + releaseDelta;
                     Serial.printf("Updated pin %d, baseline %d, pressDelta %d, releaseDelta %d\n", pin, baseline, pressDelta, releaseDelta);
                     break;
                 case 'x':
@@ -165,10 +178,11 @@ void webDebugHandler() {
             Serial.printf("x2 %d\n", prettyPrint);
             break;
         case 3:
+            // Absolute values, as the web tool sends them (same as reported in xb)
             pin = readInt();
             baseline = readInt();
-            pressDelta = readInt();
-            releaseDelta = readInt();
+            pressThreshold = readInt();
+            releaseThreshold = readInt();
 
             if (pin < 0 || pin >= TOUCH_BUTTON_COUNT) {
                 Serial.printf("x3 invalid pin %d\n", pin);
@@ -176,17 +190,26 @@ void webDebugHandler() {
             }
 
             config->touchBaseline[pin] = baseline;
-            config->touchPressThreshold[pin] = baseline + pressDelta;
-            config->touchReleaseThreshold[pin] = baseline - releaseDelta;
-            Serial.printf("x3 %d %d %d %d\n", pin, baseline, pressDelta, releaseDelta);
+            config->touchPressThreshold[pin] = pressThreshold;
+            config->touchReleaseThreshold[pin] = releaseThreshold;
+            Serial.printf("x3 %d %d %d %d\n", pin, baseline, pressThreshold, releaseThreshold);
             break;
         case 4:
-            Config::saveConfig();
-            Serial.printf("x4\n");
+            if (!Config::isMounted()) {
+                Serial.printf("x4 error filesystem not mounted\n");
+            } else if (!Config::saveConfig()) {
+                Serial.printf("x4 error write failed\n");
+            } else {
+                Serial.printf("x4\n");
+            }
             break;
         case 5:
             Config::loadConfig(true);
-            Serial.printf("x5\n");
+            if (Config::hasSavedConfig()) {
+                Serial.printf("x5\n");
+            } else {
+                Serial.printf("x5 error no valid saved config\n");
+            }
             break;
         case 6:
             Serial.printf("x6\n");

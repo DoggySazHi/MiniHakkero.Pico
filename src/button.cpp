@@ -133,6 +133,12 @@ void ButtonTask(void *pvParameters) {
     ButtonTaskState::initialize();
     vTaskDelay(pdMS_TO_TICKS(TOUCH_SETTLE_MS));
 
+    if (!Config::hasSavedConfig()) {
+        // Pre-calibrate if no config
+        // _technically_ a race condition, but config overwriting this is fineß
+        ButtonTaskState::calibrateTouch();
+    }
+
     while (1) {
         ButtonTaskState::updateState();
         vTaskDelay(pdMS_TO_TICKS(10));

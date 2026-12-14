@@ -3,6 +3,8 @@
 #include "LittleFS.h"
 
 bool Config::initialized = false;
+bool Config::mounted = false;
+bool Config::loadedFromFile = false;
 
 ConfigObject Config::config = {
     {0, 0},
@@ -15,8 +17,20 @@ void Config::initialize() {
     cfg.setAutoFormat(false);
     LittleFS.setConfig(cfg);
 
-    LittleFS.begin();
+    mounted = LittleFS.begin();
+    if (!mounted) {
+        // we have garbage!
+        mounted = LittleFS.format() && LittleFS.begin();
+    }
     initialized = true;
+}
+
+bool Config::isMounted() {
+    return mounted;
+}
+
+bool Config::hasSavedConfig() {
+    return loadedFromFile;
 }
 
 ConfigObject* Config::loadConfig() {
@@ -33,35 +47,49 @@ ConfigObject* Config::loadConfig(bool reread) {
         initialize();
     }
 
+    loadedFromFile = false;
+
+    if (!mounted) {
+        return &config;
+    }
+
     File f = LittleFS.open(CONFIG_FILE_NAME, "r");
     if (!f) {
         // no config...
         return &config;
     }
 
-    size_t len = f.read((uint8_t*) &Config::config, sizeof(Config));
+    ConfigObject fileConfig;
+    size_t len = f.read((uint8_t*) &fileConfig, sizeof(ConfigObject));
     f.close();
 
-    if (len != sizeof(Config)) {
-        // Config layout change, resave
-        saveConfig();
+    if (len != sizeof(ConfigObject)) {
+        return &config;
     }
 
+    config = fileConfig;
+    loadedFromFile = true;
     return &config;
 }
 
-void Config::saveConfig() {
+bool Config::saveConfig() {
     if (!initialized) {
         // I hope this never gets called?
         initialize();
     }
 
+    if (!mounted) {
+        return false;
+    }
+
     File f = LittleFS.open(CONFIG_FILE_NAME, "w");
     if (!f) {
         // we are screwed
-        return;
+        return false;
     }
 
-    f.write((uint8_t*) &Config::config, sizeof(Config));
+    size_t len = f.write((uint8_t*) &Config::config, sizeof(ConfigObject));
     f.close();
+
+    return len == sizeof(ConfigObject);
 }
