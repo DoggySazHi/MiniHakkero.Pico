@@ -52,7 +52,7 @@ void led_state_off() {
     if (ChargeTaskState::chargeState == CHARGE_CHARGING) {
         // If charging, show a pulsing red light on the inner ring
         FastLED.clear();
-        uint8_t brightness = (sin(millis() / 1000.0 * 2 * PI) + 1) / 2 * 10; // Pulsing effect
+        uint8_t brightness = (sin(millis() / 1000.0 * 2 * PI) + 1) / 2 * WS2812B_LED_CHARGE_BRIGHTNESS; // Pulsing effect
         for (int i = WS2812B_LED_OUTER; i < WS2812B_LED_TOTAL; ++i) {
             LEDTaskState::leds[i] = CRGB(brightness, 0, 0); // Red
         }
@@ -61,7 +61,7 @@ void led_state_off() {
         FastLED.clear();
         // If fully charged, show a solid green light on the inner ring
         for (int i = WS2812B_LED_OUTER; i < WS2812B_LED_TOTAL; ++i) {
-            LEDTaskState::leds[i] = CRGB(0, 10, 0); // Green
+            LEDTaskState::leds[i] = CRGB(0, WS2812B_LED_CHARGE_BRIGHTNESS, 0); // Green
         }
         FastLED.show();
     }
